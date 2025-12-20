@@ -59,7 +59,14 @@ def process_item(item: Dict[str, Any], dry_run: bool) -> bool:
             is_existing = get_listing_by_id(listing_id)
             
         today_str = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-        listing_date = datetime.now().strftime('%Y-%m-%d')
+        
+        # Use orig_date from API for the 'Posted On' date
+        # Format in API is usually "YYYY-MM-DD HH:MM:SS"
+        raw_date = attrs.get('orig_date') or attrs.get('date')
+        if raw_date:
+            listing_date = str(raw_date).split(' ')[0]
+        else:
+            listing_date = datetime.now().strftime('%Y-%m-%d')
         
         # Extract Price
         raw_price = attrs.get('price')
