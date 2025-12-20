@@ -2,8 +2,17 @@ name: Daily Motorcycle Scrape
 
 on:
   schedule:
-    - cron: '0 19 * * *' # 3:00 AM Malaysia Time (UTC+8 is 19:00 UTC prev day)
+    - cron: '0 19 * * *' # 3:00 AM Malaysia Time
   workflow_dispatch:
+    inputs:
+      limit:
+        description: 'Listing Limit (0 for unlimited)'
+        required: true
+        default: '0'
+      max_consecutive:
+        description: 'Stop after N existing items'
+        required: true
+        default: '50'
 
 jobs:
   scrape:
@@ -27,4 +36,8 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
         run: |
-          python src/scraper.py --limit 0
+          # Use inputs or defaults
+          LIMIT=${{ github.event.inputs.limit || '0' }}
+          MAX_CONSECUTIVE=${{ github.event.inputs.max_consecutive || '50' }}
+          
+          python src/scraper.py --limit $LIMIT --max-consecutive $MAX_CONSECUTIVE

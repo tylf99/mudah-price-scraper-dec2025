@@ -134,8 +134,8 @@ def process_item(item: Dict[str, Any], dry_run: bool) -> bool:
         logging.error(f"Error processing item {item.get('id', 'unknown')}: {e}")
         return False
 
-def run(dry_run: bool = False, limit: int = 100):
-    logging.info(f"Starting API Scraper... (Dry Run: {dry_run}, Limit: {limit})")
+def run(dry_run: bool = False, limit: int = 100, max_consecutive: int = 50):
+    logging.info(f"Starting API Scraper... (Dry Run: {dry_run}, Limit: {limit}, Max Consecutive: {max_consecutive})")
     
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
@@ -147,7 +147,7 @@ def run(dry_run: bool = False, limit: int = 100):
         offset = 0
         total_processed = 0
         consecutive_existing_count = 0
-        LIMIT_CONSECUTIVE_EXISTING = 50 # Revert to 50 for efficient daily scraping
+        LIMIT_CONSECUTIVE_EXISTING = max_consecutive
         
         while True:
             # Check Limit
@@ -205,6 +205,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Motorcycle Price Scraper (API Mode)")
     parser.add_argument("--dry-run", action="store_true", help="Run in dry-run mode (no DB saving)")
     parser.add_argument("--limit", type=int, default=100, help="Limit the number of listings to scrape (0 for unlimited)")
+    parser.add_argument("--max-consecutive", type=int, default=50, help="Stop after N consecutive existing items")
     
     args = parser.parse_args()
-    run(dry_run=args.dry_run, limit=args.limit)
+    run(dry_run=args.dry_run, limit=args.limit, max_consecutive=args.max_consecutive)
