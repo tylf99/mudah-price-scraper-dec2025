@@ -1,0 +1,99 @@
+# Product Requirements Document (PRD)
+**Project Name:** Motorcycle Price Tracker (Phase 1 MVP)
+**Date:** December 19, 2025
+**Version:** 1.4
+
+## 1. Executive Summary
+We are building a daily automated web scraper to track used motorcycle listings in Malaysia. The goal is to build a historical dataset of prices, models, and market trends for motorcycles priced **RM 20,000 and above**. Phase 1 focuses on robust data collection using a low-cost tech stack (GitHub Actions + Supabase), utilizing a relational database schema to efficiently track price history without data duplication.
+
+## 2. Scope (Phase 1 MVP)
+
+### 2.1 Target Source
+*   **Website:** `mudah.my`
+*   **Starting URL:** `https://www.mudah.my/malaysia/motorcycles-for-sale?o=3&price=20000-`
+    *   *(Filter: Price min RM 20,000, Sorted by Date/Newest)*
+
+### 2.2 Frequency & Behavior
+*   **Initial Run:** Scrape *all* available pages from the starting URL (backfill history).
+*   **Daily Run:** Scrape the starting URL and iterate through pages until listings are no longer "fresh" (already seen in DB).
+*   **Logic Flow:**
+    1.  Request search results page.
+    2.  For each listing card, extract the `Listing ID`.
+    3.  **Check DB:** Does this `Listing ID` exist in the `listings` table?
+        *   **Scenario A (New Listing):**
+            *   Visit detail page. Extract full metadata (Description, Images, attributes).
+            *   Insert into `listings` table.
+            *   Insert into `listing_prices` table (Price + Today's Date).
+        *   **Scenario B (Existing Listing):**
+            *   Fetch the *most recent* price record for this ID from `listing_prices`.
+            *   **Compare:** Is the current price different from the last recorded price?
+                *   *Yes:* Insert new row into `listing_prices` (Price + Today's Date).
+                *   *No:* Do nothing (or optionally update a `last_seen` timestamp in `listings`).
+
+## 3. Data Schema (Supabase - Postgres)
+
+### Table 1: `listings` (Static Entity Data)
+*Stores the immutable or slowly-changing details of the specific physical bike.*
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `listing_id` | String/Int | **Primary Key**. Unique ID from Mudah URL/HTML. |
+| `url` | String | Direct link to the ad. |
+| `title` | String | Ad title (e.g., "Yamaha R25 2021"). |
+| `brand` | String | Structured field (e.g., Yamaha). |
+| `model` | String | Structured field (e.g., YZF-R25). |
+| `year_manufactured`| Integer | Structured field (e.g., 2021). |
+| `condition` | String | "New" or "Used". |
+| `location` | String | State/Region (e.g., Selangor). |
+| `description_text` | Text | **Full raw body text** (stored for Phase 2 AI). |
+| `image_urls` | JSON/Array | List of image source links (stored for Phase 2). |
+| `mileage_ai` | Integer | **(Empty for Phase 1)** Placeholder column. |
+| `created_at` | DateTime | Timestamp when first scraped. |
+| `updated_at` | DateTime | Timestamp when last checked. |
+
+### Table 2: `listing_prices` (Time-Series Data)
+*Stores the price history events.*
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `id` | Integer | **Primary Key**. Auto-increment. |
+| `listing_id` | String/Int | **Foreign Key**. Links to `listings.listing_id`. |
+| `price` | Numeric | Price in MYR (e.g., 24500.00). |
+| `scrape_date` | DateTime | Timestamp of this observation. |
+| `listing_date` | Date | The "Posted on" date displayed on the ad (parsed to YYYY-MM-DD). |
+
+## 4. Technical Architecture
+
+### 4.1 Tech Stack
+*   **Language:** Python 3.x.
+*   **Libraries:**
+    *   `requests` / `httpx` (Networking).
+    *   `BeautifulSoup` (Parsing).
+    *   `Playwright` (Fallback if `requests` is blocked).
+    *   `supabase` (Database Client).
+*   **Database:** **Supabase** (Free Tier).
+*   **Orchestration:** **GitHub Actions** (Free Tier).
+    *   `schedule`: `cron: '0 19 * * *'` (Runs daily at ~3 AM Malaysia time).
+*   **Visualization:** **Looker Studio** or **Metabase** (Local).
+
+### 4.2 Data Cleaning Requirements
+*   **Price:** Remove symbols (`RM`, `,`, spaces). Store as pure number.
+*   **Date:** Convert relative dates ("Today", "Yesterday") to actual ISO dates (`2025-12-19`).
+*   **Strings:** Strip whitespace from Title/Brand/Model.
+
+### 4.3 Monitoring & Alerts
+*   **Console Logging:** Script must print clear summaries (e.g., "Found 50 ads. 5 New, 2 Price Updates, 43 Skipped").
+*   **Failure Alert:** Use standard GitHub Actions notifications (email) if the workflow crashes or returns a non-zero exit code.
+
+## 5. Success Metrics
+*   **History Tracking:** Database successfully records a price drop for a specific ID without duplicating the description text.
+*   **Reliability:** Scraper completes daily runs via GitHub Actions without timeout/blocking.
+*   **Data Integrity:** Brand/Model fields are populated from structured data (not null).
+
+## 6. Future Roadmap (Phase 2 - Out of Scope)
+*   **AI Enrichment:** Process `description_text` to extract `mileage`  logic using LLM.
+*   **Purging:** Remove `description_text` after AI processing.
+*   **Advanced Alerts:** Weekly email summaries of market movers.
+
+***
+*End of PRD v1.4*

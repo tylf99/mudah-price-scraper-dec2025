@@ -1,0 +1,6 @@
+requests==2.31.0
+beautifulsoup4==4.12.3
+supabase
+python-dotenv==1.0.1
+playwright==1.40.0
+websockets>=13.0

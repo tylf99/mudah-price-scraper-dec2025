@@ -1,0 +1,9 @@
+venv/
+.env
+__pycache__/
+.DS_Store
+*.pyc
+debug_*.py
+test_*.py
+experiment_*.py
+fast_experiment.py
