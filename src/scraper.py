@@ -60,9 +60,8 @@ def process_item(item: Dict[str, Any], dry_run: bool) -> bool:
             
         today_str = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         
-        # Use orig_date from API for the 'Posted On' date
-        # Format in API is usually "YYYY-MM-DD HH:MM:SS"
-        raw_date = attrs.get('orig_date') or attrs.get('date')
+        # Use 'date' (latest bump/update) to match website display, fallback to 'orig_date'
+        raw_date = attrs.get('date') or attrs.get('orig_date')
         if raw_date:
             listing_date = str(raw_date).split(' ')[0]
         else:
