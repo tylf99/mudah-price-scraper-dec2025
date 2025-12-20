@@ -147,7 +147,7 @@ def run(dry_run: bool = False, limit: int = 100):
         offset = 0
         total_processed = 0
         consecutive_existing_count = 0
-        LIMIT_CONSECUTIVE_EXISTING = 20000 # Increased for full backfill
+        LIMIT_CONSECUTIVE_EXISTING = 50 # Revert to 50 for efficient daily scraping
         
         while True:
             # Check Limit
