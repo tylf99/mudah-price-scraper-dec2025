@@ -44,9 +44,9 @@ def send_alert():
     
     try:
         params = {
-            "from": "Scraper Watchdog <onboarding@resend.dev>",
+            "from": "Mudah Scraper Watchdog <onboarding@resend.dev>",
             "to": [ALERT_EMAIL],
-            "subject": "⚠️ SCRAPER FAILURE ALERT",
+            "subject": "⚠️ MUDAH BIKE SCRAPER FAILURE ALERT",
             "html": f"""
                 <h2>Scraper Heartbeat Missing</h2>
                 <p>The Mudah Price Scraper did not record a successful run in the last 24 hours.</p>
