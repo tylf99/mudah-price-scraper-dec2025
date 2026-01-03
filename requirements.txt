@@ -4,3 +4,4 @@ supabase
 python-dotenv==1.0.1
 playwright==1.40.0
 websockets>=13.0
+resend

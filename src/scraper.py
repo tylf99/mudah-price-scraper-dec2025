@@ -5,7 +5,7 @@ from typing import List, Optional, Dict, Any
 import json
 from playwright.sync_api import sync_playwright
 
-from db import get_listing_by_id, insert_listing, insert_price
+from db import get_listing_by_id, insert_listing, insert_price, insert_heartbeat
 from utils import clean_price
 
 # Configure logging
@@ -199,6 +199,9 @@ def run(dry_run: bool = False, limit: int = 100, max_consecutive: int = 50):
             
         browser.close()
         logging.info(f"Scrape completed. Total processed: {total_processed}")
+        
+        if not dry_run:
+            insert_heartbeat(total_processed)
 
 if __name__ == "__main__":
     import argparse

@@ -56,3 +56,17 @@ def insert_price(listing_id: str, price: float, scrape_date: str, listing_date: 
     except Exception as e:
         logging.error(f"Error inserting price for {listing_id}: {e}")
         return False
+
+def insert_heartbeat(total_processed: int) -> bool:
+    """Inserts a heartbeat record into scraper_heartbeats."""
+    supabase = get_client()
+    data = {
+        "total_processed": total_processed,
+        "status": "success"
+    }
+    try:
+        supabase.table("scraper_heartbeats").insert(data).execute()
+        return True
+    except Exception as e:
+        logging.error(f"Error inserting heartbeat: {e}")
+        return False
