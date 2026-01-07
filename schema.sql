@@ -40,3 +40,14 @@ CREATE TABLE IF NOT EXISTS public.scraper_heartbeats (
     total_processed integer,
     status text DEFAULT 'success'
 );
+
+-- Security: Enable RLS on all tables
+ALTER TABLE public.listings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.listing_prices ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.scraper_heartbeats ENABLE ROW LEVEL SECURITY;
+
+-- Policies: Allow public (anon) to read but not write.
+-- Your scraper uses the 'service_role' key, which bypasses these.
+CREATE POLICY "Allow public read access to listings" ON public.listings FOR SELECT USING (true);
+CREATE POLICY "Allow public read access to listing_prices" ON public.listing_prices FOR SELECT USING (true);
+CREATE POLICY "Allow public read access to scraper_heartbeats" ON public.scraper_heartbeats FOR SELECT USING (true);
